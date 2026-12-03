@@ -52,6 +52,7 @@ Installed automatically by `run_once_install-packages.sh` on first `chezmoi appl
 | [zoxide](https://github.com/ajeetdsouza/zoxide) | Smarter `cd` (use: `z <dir>`) |
 | [fzf](https://github.com/junegunn/fzf) | Fuzzy finder (`Ctrl-R` history, `Ctrl-T` files) |
 | [eza](https://github.com/eza-community/eza) | Modern `ls` replacement |
+| [ble.sh](https://github.com/akinomyoga/ble.sh) | Bash line editor: autosuggestions (→ accepts), syntax highlighting. Opt out per shell with `NO_BLE=1 bash`; update with `ble-update` |
 | [tpm](https://github.com/tmux-plugins/tpm) | Tmux plugin manager |
 | [libtmux](https://github.com/tmux-python/libtmux) (pip, `--user`) | Python dependency for the tmux-window-name plugin |
 

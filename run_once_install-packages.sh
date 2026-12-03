@@ -95,6 +95,41 @@ else
   fi
 fi
 
+# ble.sh — bash line editor (autosuggestions, syntax highlighting). Pure bash,
+# so the same nightly tarball works on macOS and Linux; update with ble-update
+blesh_dir="$HOME/.local/share/blesh"
+if [ -f "$blesh_dir/ble.sh" ]; then
+  skip "ble.sh" "$(sed -n 's/^ *_ble_init_version=//p' "$blesh_dir/ble.sh" | head -1)"
+else
+  info "Installing ble.sh"
+  blesh_tmpdir="$(mktemp -d)"
+  if curl -fsSL "https://github.com/akinomyoga/ble.sh/releases/download/nightly/ble-nightly.tar.xz" \
+      -o "$blesh_tmpdir/ble.tar.xz" &&
+    tar -xJf "$blesh_tmpdir/ble.tar.xz" -C "$blesh_tmpdir" &&
+    bash "$blesh_tmpdir/ble-nightly/ble.sh" --install "$HOME/.local/share" >/dev/null; then
+    done_ "ble.sh" "nightly"
+  else
+    warn "ble.sh not installed"
+  fi
+  rm -rf "$blesh_tmpdir"
+fi
+
+# zsh plugins — autosuggestions and syntax highlighting, cloned the same way
+# on macOS and Linux; update with git pull in each directory
+for plugin in zsh-autosuggestions zsh-syntax-highlighting; do
+  plugin_dir="$HOME/.local/share/zsh-plugins/$plugin"
+  if [ -d "$plugin_dir" ]; then
+    echo "==> $plugin already installed, skipping"
+  else
+    info "Installing $plugin"
+    if git clone --depth 1 "https://github.com/zsh-users/$plugin" "$plugin_dir"; then
+      echo "==> $plugin installed"
+    else
+      warn "$plugin not installed"
+    fi
+  fi
+done
+
 # eza
 if command -v eza &>/dev/null; then
   skip "eza" "$(version eza --version)"

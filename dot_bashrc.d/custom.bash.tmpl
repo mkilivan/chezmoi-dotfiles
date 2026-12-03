@@ -23,6 +23,13 @@ export LC_CTYPE=$LANG
 # Everything below is for interactive shells only
 [[ $- == *i* ]] || return 0
 
+# ble.sh — fish-style autosuggestions (→ accepts) and syntax highlighting.
+# Must load before everything else; ble-attach at the end of this file turns
+# it on. Start a plain readline shell with: NO_BLE=1 bash
+if [[ -z ${NO_BLE-} && -f $HOME/.local/share/blesh/ble.sh ]]; then
+    source -- "$HOME/.local/share/blesh/ble.sh" --attach=none
+fi
+
 ###########
 # HISTORY #
 ###########
@@ -36,9 +43,14 @@ shopt -s histappend                # append, don't overwrite
 shopt -s cmdhist                   # multi-line commands as one entry
 
 # Share history between open terminals: write new lines and read others'
-# after every command. Set before starship init, which moves it into
+# after every command. ble.sh has its own history handling, so use its option.
+# Otherwise set before starship init, which moves it into
 # STARSHIP_PROMPT_COMMAND and runs it from its own hook.
-PROMPT_COMMAND="history -a; history -n${PROMPT_COMMAND:+; $PROMPT_COMMAND}"
+if [[ ${BLE_VERSION-} ]]; then
+    bleopt history_share=1
+else
+    PROMPT_COMMAND="history -a; history -n${PROMPT_COMMAND:+; $PROMPT_COMMAND}"
+fi
 
 # Turn off mouse tracking at each prompt, in case tmux/vim died (e.g. dropped
 # ssh) and left it on — otherwise clicks print raw escape sequences
@@ -146,8 +158,12 @@ function extract() {
 # Starship prompt
 command -v starship &>/dev/null && eval "$(starship init bash)"
 
-# fzf - keybindings and completion for Bash (Ctrl-R history, Ctrl-T files)
-if command -v fzf &>/dev/null; then
+# fzf - keybindings and completion for Bash (Ctrl-R history, Ctrl-T files).
+# Under ble.sh, fzf's own bash script conflicts; use ble.sh's integration.
+if [[ ${BLE_VERSION-} ]]; then
+    ble-import -d integration/fzf-completion
+    ble-import -d integration/fzf-key-bindings
+elif command -v fzf &>/dev/null; then
     eval "$(fzf --bash)" 2>/dev/null || { [ -f "$HOME/.fzf.bash" ] && source "$HOME/.fzf.bash"; }
 elif [ -f "$HOME/.fzf.bash" ]; then
     source "$HOME/.fzf.bash"
@@ -156,4 +172,8 @@ fi
 # Zoxide — smarter cd (replaces autojump); use: z <dir>
 if command -v zoxide &>/dev/null; then
     eval "$(zoxide init bash)"
+    [[ ${BLE_VERSION-} ]] && ble-import -d integration/zoxide
 fi
+
+# Keep last: turns ble.sh on once the rest of the config has loaded
+[[ ! ${BLE_VERSION-} ]] || ble-attach

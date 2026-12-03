@@ -204,3 +204,14 @@ fi
 if command -v starship >/dev/null 2>&1; then
   eval "$(starship init zsh)"
 fi
+
+# zsh-autosuggestions — grey suggestions as you type (→ accepts), from history
+# first, then completion (like ble.sh in bash)
+ZSH_PLUGIN_DIR="$HOME/.local/share/zsh-plugins"
+ZSH_AUTOSUGGEST_STRATEGY=(history completion)
+[ -f "$ZSH_PLUGIN_DIR/zsh-autosuggestions/zsh-autosuggestions.zsh" ] &&
+  source "$ZSH_PLUGIN_DIR/zsh-autosuggestions/zsh-autosuggestions.zsh"
+
+# zsh-syntax-highlighting — must be sourced last, after all widgets exist
+[ -f "$ZSH_PLUGIN_DIR/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh" ] &&
+  source "$ZSH_PLUGIN_DIR/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh"
