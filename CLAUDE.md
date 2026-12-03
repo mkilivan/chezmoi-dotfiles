@@ -15,7 +15,7 @@ chezmoi config points to this repo as its source dir: `~/.config/chezmoi/chezmoi
 sh -c "$(curl -fsLS get.chezmoi.io)" -- -b ~/.local/bin
 
 # Clone repo and apply in one shot
-~/.local/bin/chezmoi init --apply https://github.com/mkilivan/dotfiles.git
+~/.local/bin/chezmoi init --apply https://github.com/mkilivan/chezmoi-dotfiles.git
 ```
 
 `chezmoi apply` will also run `run_once_install-packages.sh` automatically on first apply, which installs all tool dependencies.
